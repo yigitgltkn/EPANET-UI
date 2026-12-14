@@ -14,6 +14,10 @@
 > - **3D view** of the hydraulic grade line and of single valves (Map Viewer > View > 3D). It is drawn from
 >   EPANET results; it is not a CFD simulation.
 > - Starts in a dark theme; building on Windows needs the MetaDarkStyle package.
+> - **Fire protection tool** ("Yangın" button, Project tab; Turkish interface): hydraulic design of sprinkler,
+>   hose cabinet and hydrant networks on the EPANET solver, pipe sizing, an FHC-style report, isometric view,
+>   DXF export, bill of quantities to Excel, and networks built from a route written as text (`src/fire`).
+>   Hazard tables and fitting lengths are defaults to be checked against the current standards.
 
 EPANET is an industry-standard software package for modeling water distribution systems. It simulates the hydraulic and water quality behavior of a pressurized pipe network over an extended period of time. This project introduces a new user interface for EPANET that:
 - offers a modern and simple design

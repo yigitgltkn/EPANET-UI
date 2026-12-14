@@ -322,7 +322,8 @@ procedure UpdateResultsStatus;
 implementation
 
 uses
-  main, mapcoords, maplabel, mapthemes, results, projectmapdata, utils, epanet2;
+  main, mapcoords, maplabel, mapthemes, results, projectmapdata, utils, epanet2,
+  firedata;
 
 procedure Open;
 begin
@@ -1042,6 +1043,7 @@ begin
   if Result then
   begin
     projectmapdata.SaveMapData(FileName);
+    firedata.SaveFor(FileName);
     HasChanged := false;
   end;
 end;

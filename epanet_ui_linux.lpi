@@ -628,7 +628,7 @@
     <SearchPaths>
       <IncludeFiles Value="$(ProjOutDir)"/>
       <Libraries Value="bin\linux"/>
-      <OtherUnitFiles Value="src;src\map;src\project;src\editors;src\reports;src\simulator;src\themes;src\importers;src\thirdparty;src\core"/>
+      <OtherUnitFiles Value="src;src\map;src\project;src\editors;src\reports;src\simulator;src\themes;src\importers;src\thirdparty;src\core;src\fire"/>
       <UnitOutputDirectory Value="lib\$(TargetCPU)-$(TargetOS)"/>
     </SearchPaths>
     <CodeGeneration>

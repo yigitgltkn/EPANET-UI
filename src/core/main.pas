@@ -150,18 +150,19 @@ type
     IsActivated: Boolean;
     IsResized:   Boolean;
     QgisIconIndex: Integer;
+    FireIconIndex: Integer;
 
     procedure CheckBounds;
     procedure CreateFrames;
     procedure InitStatusBar;
     function  GetCmndLineFile: string;
     procedure SaveFile(Filename: string);
-    function  SaveFileDlg: Integer;
     procedure SetMruFiles;
     procedure ShowWelcomePage;
     procedure SizeReportPanel;
     procedure StartCommandServer;
     procedure StartNewProject;
+    procedure FireToolBtnClick(Sender: TObject);
 
   public
     MainMenuFrame:         TMainMenuFrame;
@@ -200,6 +201,7 @@ type
     procedure InitFormContents(Filename: String; WebMapSource: Integer);
     procedure OpenFile(Filename: string);
     procedure ProjectSetup;
+    function  SaveFileDlg: Integer;
     procedure ShowHintPanel(Title: String; Content: String);
     procedure ShowPage(aPage: TPage);
     procedure UpdateStatusBar(Index: TStatusBarIndex; S: String);
@@ -218,7 +220,7 @@ implementation
 uses
   project, projectloader, projectbuilder, projectsetup, welcome,
   config, inifile, utils, mapthemes, cmdserver, cmdhandlers, qgislink,
-  resourcestrings;
+  firedata, firecalc, firetool, resourcestrings;
 
 { TmainForm }
 
@@ -265,6 +267,7 @@ begin
   // The QGIS button's icon is not part of the image list's design; it is
   // added before the list is lightened for the dark theme
   QgisIconIndex := qgislink.AddQgisIcon(MaterialImageList);
+  FireIconIndex := firetool.AddFireIcon(MaterialImageList);
 
   // The icons of the menus are dark gray, so they are made light for the
   // dark theme
@@ -313,6 +316,18 @@ begin
     MainMenuFrame.Align := alClient;
     MainMenuFrame.Init;
     MainMenuFrame.ProjectQgisBtn.ImageIndex := QgisIconIndex;
+    // The fire protection tool, after the QGIS button
+    with TToolButton.Create(MainMenuFrame) do
+    begin
+      Name := 'ProjectFireBtn';
+      Caption := 'Yangın';
+      Hint := '  '#13#10'  Yangın tesisatı: sprinkler / dolap / hidrant hidrolik hesabı,  '#13#10 +
+        '  çap tayini, izometrik, DXF ve metraj  '#13#10'  ';
+      ImageIndex := FireIconIndex;
+      OnClick := @FireToolBtnClick;
+      Left := MainMenuFrame.ProjectQgisBtn.Left + MainMenuFrame.ProjectQgisBtn.Width + 1;
+      Parent := MainMenuFrame.ProjectToolBar;
+    end;
   end;
   if not Assigned(FileMenuFrame) then
   begin
@@ -979,6 +994,11 @@ begin
   end;
 end;
 
+procedure TMainForm.FireToolBtnClick(Sender: TObject);
+begin
+  firetool.ShowFireTool;
+end;
+
 procedure TMainForm.StartNewProject;
 begin
   ReportFrame.CloseReport;
@@ -986,6 +1006,9 @@ begin
   View3DFrame.Clear;
   HideHintPanelFrames;
   project.Clear;
+  firedata.Reset;
+  firecalc.ClearResults;
+  firetool.FireProjectClosed;
   MapFrame.InitMapOptions;
   MapPanel.Color:= MapFrame.Map.Options.BackColor;
   MapFrame.Clear;

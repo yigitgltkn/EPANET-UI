@@ -27,6 +27,11 @@ unit cmdhandlers;
    send_to_qgis      - shows the network and its results in QGIS, as the
                        QGIS button does
    activate          - brings the EPANET-UI window to the front
+   fire_*            - the fire protection tool (see fire/firecmds.pas):
+                       fire_get, fire_setup, fire_set_devices,
+                       fire_set_pipes, fire_select_area, fire_calculate,
+                       fire_report, fire_export, fire_route, fire_apply,
+                       fire_show
 }
 
 {$mode objfpc}{$H+}
@@ -43,7 +48,7 @@ implementation
 uses
   Forms, Math, StrUtils, StdCtrls, ComCtrls,
   main, mainmenu, mapviewerframe, view3dframe, reportframe, project, results,
-  mapthemes, simulator, epanet2, cmdserver, qgislink, resourcestrings;
+  mapthemes, simulator, epanet2, cmdserver, qgislink, firecmds, resourcestrings;
 
 const
   DefRowLimit = 50;
@@ -1317,6 +1322,12 @@ begin
   begin
     qgislink.ComeToFront;
     Result := TJSONObject.Create(['active', true]);
+  end
+  else if StartsText('fire_', CmdType) then
+  begin
+    if not SameText(CmdType, 'fire_get') and not SameText(CmdType, 'fire_report') then
+      CheckReady;
+    Result := firecmds.ExecuteFireCommand(CmdType, Params);
   end
   else
     raise Exception.CreateFmt('unknown command "%s"', [CmdType]);
