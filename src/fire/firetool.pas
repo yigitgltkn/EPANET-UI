@@ -27,7 +27,7 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, StdCtrls, ExtCtrls, ComCtrls, Grids,
-  Dialogs, Graphics, Math, LCLType,
+  Dialogs, Graphics, Math, LCLType, HtmlView,
   firetables, firedata, firecalc, firereport, firedxf, fireiso, fireroute;
 
 type
@@ -40,7 +40,9 @@ type
     ToolPanel:   TPanel;
     StatusLabel: TLabel;
     Tabs:        TPageControl;
-    TabDesign, TabDevices, TabPipes, TabRoute, TabReport, TabIso, TabBoq: TTabSheet;
+    TabDesign, TabDevices, TabPipes, TabRoute, TabReport, TabIso, TabBoq,
+      TabHelp: TTabSheet;
+    HelpView:    THtmlViewer;
 
     // design
     ZoneEdit:     TEdit;
@@ -92,6 +94,7 @@ type
     procedure BuildRouteTab;
     procedure BuildReportTabs;
     procedure BuildIsoTab;
+    procedure BuildHelpTab;
 
     procedure FillHazards;
     procedure FillSources;
@@ -119,6 +122,7 @@ type
     procedure XlsxClick(Sender: TObject);
     procedure DxfClick(Sender: TObject);
     procedure TextClick(Sender: TObject);
+    procedure HelpClick(Sender: TObject);
     procedure DevGridSelect(Sender: TObject; aCol, aRow: Integer);
     procedure DevApplyClick(Sender: TObject);
     procedure DevPickClick(Sender: TObject);
@@ -160,7 +164,7 @@ function  FireToolWindow: TFireToolForm;
 implementation
 
 uses
-  LazUTF8, project, main, config, utils;
+  LazUTF8, project, main, config, utils, firehelp;
 
 var
   Tool: TFireToolForm = nil;
@@ -193,9 +197,14 @@ begin
 end;
 
 procedure ShowFireTool(Tab: Integer);
+var
+  First: Boolean;
 begin
-  if Tool = nil then Tool := TFireToolForm.CreateTool(Application);
+  First := Tool = nil;
+  if First then Tool := TFireToolForm.CreateTool(Application);
   Tool.RefreshAll;
+  // the first time, a network without fire devices opens on the guide
+  if (Tab < 0) and First and (Length(firedata.Devices) = 0) then Tab := 7;
   if Tab >= 0 then Tool.ShowTab(Tab);
   Tool.Show;
   Tool.BringToFront;
@@ -384,6 +393,7 @@ begin
   BuildRouteTab;
   BuildReportTabs;
   BuildIsoTab;
+  BuildHelpTab;
   Tabs.ActivePage := TabDesign;
 end;
 
@@ -411,6 +421,9 @@ begin
   AddButton(ToolPanel, 'DXF...', 'AutoCAD için ölçülü izometrik (veya plan) çizim',
     @DxfClick, 7);
   AddButton(ToolPanel, 'Rapor (.txt)...', 'Hidrolik rapor ve metraj, düz metin', @TextClick, 8);
+  AddButton(ToolPanel, 'Nasıl kullanılır?',
+    'Kullanım kılavuzu: ne lazım, ağ nasıl hazırlanır, hangi layer''lar, adım adım hesap',
+    @HelpClick, 9).Align := alRight;
 
   P := TPanel.Create(Self);
   P.Parent := Self;
@@ -831,6 +844,41 @@ begin
   Result := IsoView.SaveToPng(FileName, W, H, Msg);
 end;
 
+procedure TFireToolForm.BuildHelpTab;
+var
+  Mono: string;
+begin
+  TabHelp := Tabs.AddTabSheet;
+  TabHelp.Caption := 'Nasıl kullanılır';
+  HelpView := THtmlViewer.Create(Self);
+  HelpView.Parent := TabHelp;
+  HelpView.Align := alClient;
+  HelpView.BorderStyle := htNone;
+  if config.MonoFont <> '' then Mono := config.MonoFont else Mono := 'Consolas';
+  if config.Theme = config.thDark then
+  begin
+    HelpView.DefBackground := TColor($2B231E);
+    HelpView.DefFontColor := TColor($EEE9E6);
+    HelpView.DefHotSpotColor := TColor($FFB46C);
+  end
+  else
+  begin
+    HelpView.DefBackground := clWhite;
+    HelpView.DefFontColor := TColor($2B231E);
+    HelpView.DefHotSpotColor := TColor($C5630B);
+  end;
+  HelpView.DefFontSize := config.FontSize;
+  // the guide is UTF-8 text; the viewer takes UTF-16 on Windows
+  HelpView.LoadFromString(UTF8Decode(FireHelpHtml(config.Theme = config.thDark,
+    {$IFDEF WINDOWS}'Segoe UI'{$ELSE}Screen.SystemFont.Name{$ENDIF}, Mono,
+    config.FontSize)));
+end;
+
+procedure TFireToolForm.HelpClick(Sender: TObject);
+begin
+  ShowTab(7);
+end;
+
 procedure TFireToolForm.ShowTab(Index: Integer);
 begin
   case Index of
@@ -841,6 +889,7 @@ begin
     4: Tabs.ActivePage := TabReport;
     5: Tabs.ActivePage := TabIso;
     6: Tabs.ActivePage := TabBoq;
+    7: Tabs.ActivePage := TabHelp;
   end;
 end;
 

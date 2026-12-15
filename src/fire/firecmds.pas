@@ -30,7 +30,8 @@ unit firecmds;
                         network from a route text and opens it
    fire_apply         - what: "sizes" | "scenario" writes the result into
                         the model ("scenario" also runs the analysis)
-   fire_show          - [tab] shows the tool's window
+   fire_show          - [tab: tasarim, cihazlar, borular, hat, rapor,
+                        izometrik, metraj, yardim] shows the tool's window
 *)
 
 {$mode objfpc}{$H+}
@@ -563,7 +564,8 @@ begin
     Tab := StrToIntDef(S, -1);
     if Tab < 0 then
       Tab := AnsiIndexText(S, ['tasarim', 'cihazlar', 'borular', 'hat', 'rapor',
-        'izometrik', 'metraj']);
+        'izometrik', 'metraj', 'yardim']);
+    if (Tab < 0) and ((S = 'nasil') or (S = 'kilavuz') or (S = 'help')) then Tab := 7;
     ShowFireTool(Tab);
     Result := TJSONObject.Create(['shown', true]);
   end

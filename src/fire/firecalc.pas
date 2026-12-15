@@ -1039,7 +1039,12 @@ begin
   EN_setoption(PH, EN_EMITEXPON, 0.5);
   EN_setoption(PH, EN_EMITBACKFLOW, 0);
   EN_setoption(PH, EN_TRIALS, Settings.MaxTrials);
-  EN_setoption(PH, EN_ACCURACY, 1e-6);
+  // Precision comes from the absolute limits below (0.0005 bar head
+  // error, 0.01 L/min flow change). The relative flow change is kept at
+  // 1e-4: dead-end branches to closed devices carry a numerical noise of
+  // a few thousandths of a L/min, which kept a 1e-6 limit from ever
+  // being met and ran every solve to the trial limit.
+  EN_setoption(PH, EN_ACCURACY, 1e-4);
   EN_setoption(PH, EN_HEADERROR, 0.0005 / BarPerM);
   EN_setoption(PH, EN_FLOWCHANGE, 0.01);
   EN_setoption(PH, EN_DEMANDMULT, 1.0);
